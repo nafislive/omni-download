@@ -280,8 +280,13 @@ export function createApp() {
     res.json({ settings: updated, storage: getStorageInfo(updated.download_dir) });
   });
 
-  // Native OS Folder Browser (for local browser mode)
+  // Native OS Folder Browser (for local Windows browser mode)
   app.post('/api/browse-folder', async (_req, res) => {
+    if (process.platform !== 'win32') {
+      return res.status(400).json({
+        error: 'Cloud server cannot open a local Windows folder dialog. Use browser folder picker or Desktop app.',
+      });
+    }
     try {
       const execFileAsync = promisify(execFile);
       const psScript = `

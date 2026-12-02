@@ -34,6 +34,16 @@ export function App() {
   const [scanUrl, setScanUrl] = useState('');
   const [toastMsg, setToastMsg] = useState('');
   const [user, setUser] = useState<{ id: string; email: string; display_name: string } | null>(() => {
+    const isLocal = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+    if (!isLocal && 'showDirectoryPicker' in window) {
+      try {
+        const handle = await (window as any).showDirectoryPicker({ mode: 'readwrite' });
+        showToast(`Browser folder selected: ${handle.name}`);
+      } catch {
+        // user cancelled
+      }
+      return;
+    }
     try {
       const saved = localStorage.getItem('omni_user');
       return saved ? JSON.parse(saved) : null;
@@ -52,6 +62,16 @@ export function App() {
   }, []);
 
   const refreshData = useCallback(async () => {
+    const isLocal = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+    if (!isLocal && 'showDirectoryPicker' in window) {
+      try {
+        const handle = await (window as any).showDirectoryPicker({ mode: 'readwrite' });
+        showToast(`Browser folder selected: ${handle.name}`);
+      } catch {
+        // user cancelled
+      }
+      return;
+    }
     try {
       const [h, d, st, s] = await Promise.all([api.health(), api.getDownloads(), api.getDownloadStats(), api.getSettings()]);
       setApiOnline(h.status === 'ok');
@@ -77,6 +97,16 @@ export function App() {
         await api.updateSettings({ download_dir: picked });
         showToast(`Destination set: ${picked}`);
         refreshData();
+      }
+      return;
+    }
+    const isLocal = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+    if (!isLocal && 'showDirectoryPicker' in window) {
+      try {
+        const handle = await (window as any).showDirectoryPicker({ mode: 'readwrite' });
+        showToast(`Browser folder selected: ${handle.name}`);
+      } catch {
+        // user cancelled
       }
       return;
     }
@@ -230,7 +260,17 @@ export function App() {
           <form
             onSubmit={async (e) => {
               e.preventDefault();
-              try {
+              const isLocal = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+    if (!isLocal && 'showDirectoryPicker' in window) {
+      try {
+        const handle = await (window as any).showDirectoryPicker({ mode: 'readwrite' });
+        showToast(`Browser folder selected: ${handle.name}`);
+      } catch {
+        // user cancelled
+      }
+      return;
+    }
+    try {
                 const res =
                   authMode === 'signup'
                     ? await api.authSignup(authEmail, authName)
