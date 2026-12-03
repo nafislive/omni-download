@@ -78,7 +78,7 @@ const isLocalhost =
 const API_BASE =
   (import.meta as any).env?.VITE_API_URL ||
   (typeof window !== 'undefined' && localStorage.getItem('omni_api_url')) ||
-  (isLocalhost ? '' : 'http://localhost:4000');
+  (isLocalhost ? '' : 'https://omni-downloader-api-19na.onrender.com');
 
 async function request<T>(path: string, options?: RequestInit): Promise<T> {
   const res = await fetch(`${API_BASE}${path}`, {

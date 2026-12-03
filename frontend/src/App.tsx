@@ -34,16 +34,6 @@ export function App() {
   const [scanUrl, setScanUrl] = useState('');
   const [toastMsg, setToastMsg] = useState('');
   const [user, setUser] = useState<{ id: string; email: string; display_name: string } | null>(() => {
-    const isLocal = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
-    if (!isLocal && 'showDirectoryPicker' in window) {
-      try {
-        const handle = await (window as any).showDirectoryPicker({ mode: 'readwrite' });
-        showToast(`Browser folder selected: ${handle.name}`);
-      } catch {
-        // user cancelled
-      }
-      return;
-    }
     try {
       const saved = localStorage.getItem('omni_user');
       return saved ? JSON.parse(saved) : null;
@@ -316,6 +306,20 @@ export function App() {
               className="w-full py-2.5 rounded-xl bg-[#39f04b] text-[#061008] text-xs font-extrabold"
             >
               {authMode === 'signup' ? 'Sign Up & Unlock Bulk Downloads' : 'Sign In'}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                const sbUrl = (import.meta as any).env?.VITE_SUPABASE_URL;
+                if (sbUrl) {
+                  window.location.href = `${sbUrl}/auth/v1/authorize?provider=google&redirect_to=${encodeURIComponent(window.location.origin)}`;
+                } else {
+                  showToast('Configure VITE_SUPABASE_URL & Google OAuth in Supabase Dashboard to enable Google Sign-In.');
+                }
+              }}
+              className="w-full py-2.5 rounded-xl bg-[#101812] border border-[#2a3d2e] text-[#d8e4d9] text-xs font-bold hover:border-[#39f04b]/50"
+            >
+              Continue with Google
             </button>
             <button
               type="button"
