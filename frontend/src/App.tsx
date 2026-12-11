@@ -1,5 +1,6 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { api, DownloadJob, PageId, StorageInfo, UserSettings } from './api/client';
+import { Lang, TRANSLATIONS } from './i18n';
 import { Sidebar } from './components/Sidebar';
 import { MobileNav } from './components/MobileNav';
 import { Dashboard } from './pages/Dashboard';
@@ -34,6 +35,15 @@ export function App() {
   const [apiOnline, setApiOnline] = useState(false);
   const [scanUrl, setScanUrl] = useState('');
   const [toastMsg, setToastMsg] = useState('');
+  const [lang, setLang] = useState<Lang>(() => (localStorage.getItem('omni_lang') === 'bn' ? 'bn' : 'en'));
+
+  const toggleLang = () => {
+    setLang((prev) => {
+      const next = prev === 'en' ? 'bn' : 'en';
+      localStorage.setItem('omni_lang', next);
+      return next;
+    });
+  };
 
   const showToast = useCallback((msg: string) => {
     setToastMsg(msg);
@@ -114,6 +124,8 @@ export function App() {
         onToggleCollapse={() => setCollapsed((c) => !c)}
         storage={storage}
         apiOnline={apiOnline}
+        lang={lang}
+        onToggleLang={toggleLang}
       />
 
       <div className="flex-1 flex flex-col min-w-0 pb-20 md:pb-6">
@@ -122,11 +134,19 @@ export function App() {
           <span className="font-black tracking-tight text-sm">
             OMNI <em className="not-italic text-[#39f04b]">DOWNLOADER</em>
           </span>
-          <span
-            className={`w-2 h-2 rounded-full ${
-              apiOnline ? 'bg-[#39f04b] shadow-[0_0_8px_#39f04b]' : 'bg-red-500'
-            }`}
-          />
+          <div className="flex items-center gap-2.5">
+            <button
+              onClick={toggleLang}
+              className="px-2.5 py-1 rounded-lg bg-[#0d130f] border border-[#203126] text-[10px] font-bold text-[#a7ffad]"
+            >
+              {TRANSLATIONS[lang].langLabel}
+            </button>
+            <span
+              className={`w-2 h-2 rounded-full ${
+                apiOnline ? 'bg-[#39f04b] shadow-[0_0_8px_#39f04b]' : 'bg-red-500'
+              }`}
+            />
+          </div>
         </header>
 
         <main className="flex-1 p-4 md:p-7 max-w-6xl w-full mx-auto">

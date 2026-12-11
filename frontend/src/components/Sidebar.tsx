@@ -15,8 +15,10 @@ import {
   HardDrive,
   Play,
   Image,
+  Languages,
 } from 'lucide-react';
 import { PageId, StorageInfo } from '../api/client';
+import { Lang, TRANSLATIONS } from '../i18n';
 
 interface SidebarProps {
   activePage: PageId;
@@ -25,6 +27,8 @@ interface SidebarProps {
   onToggleCollapse: () => void;
   storage: StorageInfo | null;
   apiOnline: boolean;
+  lang: Lang;
+  onToggleLang: () => void;
 }
 
 const NAV_ITEMS: { id: PageId; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
@@ -48,7 +52,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onToggleCollapse,
   storage,
   apiOnline,
+  lang,
+  onToggleLang,
 }) => {
+  const t = TRANSLATIONS[lang];
   return (
     <aside
       className={`hidden md:flex flex-col border-r border-[#203126] bg-[#070a08]/95 backdrop-blur-xl transition-all duration-200 ${
@@ -93,7 +100,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               title={collapsed ? item.label : undefined}
             >
               <Icon className={`w-4 h-4 shrink-0 ${active ? 'text-[#39f04b]' : ''}`} />
-              {!collapsed && <span className="truncate">{item.label}</span>}
+              {!collapsed && <span className="truncate">{t.nav[item.id]}</span>}
             </button>
           );
         })}
@@ -122,13 +129,24 @@ export const Sidebar: React.FC<SidebarProps> = ({
           </div>
         )}
 
-        <div className="flex items-center justify-center md:justify-start gap-2 px-2 py-1 text-[11px] text-[#91a094]">
-          <span
-            className={`w-2 h-2 rounded-full ${
-              apiOnline ? 'bg-[#39f04b] shadow-[0_0_8px_#39f04b]' : 'bg-red-500'
-            }`}
-          />
-          {!collapsed && <span>{apiOnline ? 'Backend Connected' : 'Backend Offline'}</span>}
+        <div className="flex items-center justify-between gap-2 px-2 py-1 text-[11px] text-[#91a094]">
+          <div className="flex items-center gap-2">
+            <span
+              className={`w-2 h-2 rounded-full ${
+                apiOnline ? 'bg-[#39f04b] shadow-[0_0_8px_#39f04b]' : 'bg-red-500'
+              }`}
+            />
+            {!collapsed && <span>{apiOnline ? t.backendOnline : t.backendOffline}</span>}
+          </div>
+          {!collapsed && (
+            <button
+              onClick={onToggleLang}
+              className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-[#0d130f] border border-[#203126] text-[10px] font-bold text-[#a7ffad] hover:border-[#39f04b]/50"
+              title="Switch Language"
+            >
+              <Languages className="w-3 h-3" /> {t.langLabel}
+            </button>
+          )}
         </div>
       </div>
     </aside>
