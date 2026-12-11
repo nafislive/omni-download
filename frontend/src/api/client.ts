@@ -2,6 +2,7 @@ export type PageId =
   | 'dashboard'
   | 'single'
   | 'channel'
+  | 'photos'
   | 'auto'
   | 'queue'
   | 'manager'
@@ -111,6 +112,11 @@ export const api = {
   health: () => request<{ status: string; ytDlpAvailable: boolean }>('/api/health'),
   scan: (url: string, page = 1) =>
     request<ScanResponse>('/api/scan', { method: 'POST', body: JSON.stringify({ url, page }) }),
+  scanPhotos: (url: string) =>
+    request<{ pageUrl: string; count: number; photos: { id: string; url: string; title: string; ext: string; platform: string; category: string }[] }>(
+      '/api/scan-photos',
+      { method: 'POST', body: JSON.stringify({ url }) }
+    ),
   downloadSingle: (payload: {
     url: string;
     title?: string;

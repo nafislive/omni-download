@@ -102,6 +102,58 @@ export function createApp() {
     }
   });
 
+  // Scan Web Page for Photos
+  app.post('/api/scan-photos', async (req, res) => {
+    try {
+      const { url } = req.body || {};
+      const detected = detectPlatform(url);
+      if (!detected.valid) {
+        return res.status(400).json({ error: detected.error || 'Invalid URL' });
+      }
+      const response = await fetch(detected.normalizedUrl, {
+        headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36' },
+      });
+      if (!response.ok) {
+        return res.status(400).json({ error: `Failed to fetch page (HTTP ${response.status})` });
+      }
+      const html = await response.text();
+      const base = new URL(detected.normalizedUrl);
+      const found = new Set();
+
+      const imgRegex = /<img[^>]+(?:src|data-src)=["']([^"']+)["']/gi;
+      let match;
+      while ((match = imgRegex.exec(html)) !== null) {
+        const raw = match[1].trim();
+        if (!raw || raw.startsWith('data:')) continue;
+        try {
+          const abs = new URL(raw, base).toString();
+          found.add(abs);
+        } catch {
+          // ignore malformed URL
+        }
+      }
+
+      const photos = [...found].map((photoUrl, idx) => {
+        const pathname = new URL(photoUrl).pathname;
+        const extMatch = pathname.match(/\.(jpg|jpeg|png|webp|gif)(\?|$)/i);
+        const ext = extMatch ? extMatch[1].toLowerCase() : 'jpg';
+        const rawName = decodeURIComponent(pathname.split('/').pop() || `photo-${idx + 1}`).replace(/\.[^.]+$/, '');
+        return {
+          id: `photo-${idx + 1}`,
+          url: photoUrl,
+          title: rawName || `Photo ${idx + 1}`,
+          ext,
+          platform: 'photo',
+          category: 'other',
+        };
+      });
+
+      res.json({ pageUrl: detected.normalizedUrl, count: photos.length, photos });
+    } catch (err) {
+      res.status(500).json({ error: err.message });
+    }
+  });
+
   // Single Download
   app.post('/api/download/single', (req, res) => {
     const { url, title, platform, category = 'long', quality = '1080p', format = 'mp4' } = req.body || {};
@@ -291,12 +343,15 @@ export function createApp() {
       const execFileAsync = promisify(execFile);
       const psScript = `
         Add-Type -AssemblyName System.Windows.Forms
+        $top = New-Object System.Windows.Forms.Form
+        $top.TopMost = $true
         $f = New-Object System.Windows.Forms.FolderBrowserDialog
         $f.Description = "Select OMNI DOWNLOADER Destination Folder"
         $f.ShowNewFolderButton = $true
-        if ($f.ShowDialog() -eq [System.Windows.Forms.DialogResult]::OK) {
+        if ($f.ShowDialog($top) -eq [System.Windows.Forms.DialogResult]::OK) {
           Write-Output $f.SelectedPath
         }
+        $top.Dispose()
       `;
       const { stdout } = await execFileAsync('powershell', ['-NoProfile', '-STA', '-Command', psScript], {
         timeout: 60000,

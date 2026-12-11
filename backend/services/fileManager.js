@@ -5,6 +5,7 @@ export const SUBFOLDERS = {
   short: 'Shorts',
   long: 'Long Videos',
   other: 'Other Videos',
+  photo: 'Photos',
   history: 'Download History',
 };
 

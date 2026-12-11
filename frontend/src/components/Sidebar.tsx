@@ -14,6 +14,7 @@ import {
   ChevronRight,
   HardDrive,
   Play,
+  Image,
 } from 'lucide-react';
 import { PageId, StorageInfo } from '../api/client';
 
@@ -30,6 +31,7 @@ const NAV_ITEMS: { id: PageId; label: string; icon: React.ComponentType<{ classN
   { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { id: 'single', label: 'Single Download', icon: Download },
   { id: 'channel', label: 'Channel Download', icon: Tv },
+  { id: 'photos', label: 'Photo Download', icon: Image },
   { id: 'auto', label: 'Auto Download', icon: RefreshCw },
   { id: 'queue', label: 'Download Queue', icon: ListOrdered },
   { id: 'manager', label: 'Download Manager', icon: Activity },

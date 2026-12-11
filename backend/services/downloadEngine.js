@@ -198,7 +198,8 @@ export async function processQueue() {
 
 async function startJob(job, settings) {
   const db = getDb();
-  const targetDir = getTargetFolder(settings.download_dir, job.category, Boolean(settings.separate_folders));
+  const folderCategory = job.platform === 'photo' ? 'photo' : job.category;
+  const targetDir = getTargetFolder(settings.download_dir, folderCategory, Boolean(settings.separate_folders));
   const safeName = sanitizeFilename(job.title);
   const ext = job.format || 'mp4';
   const outputPath = path.join(targetDir, `${safeName}.${ext}`);
@@ -209,8 +210,8 @@ async function startJob(job, settings) {
     job.id
   );
 
-  // 1. Direct HTTP/HTTPS media download
-  if (job.platform === 'direct') {
+  // 1. Direct HTTP/HTTPS media or photo download
+  if (job.platform === 'direct' || job.platform === 'photo') {
     const controller = new AbortController();
     activeProcesses.set(job.id, { abort: controller });
     try {
