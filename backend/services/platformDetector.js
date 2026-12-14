@@ -42,7 +42,8 @@ export function detectPlatform(rawUrl) {
   }
 
   if (host.includes('pinterest.') || host.includes('pin.it')) {
-    return { valid: true, platform: 'pinterest', isChannel: false, normalizedUrl: parsed.toString() };
+    const isChannel = !pathname.includes('/pin/') && !host.includes('pin.it');
+    return { valid: true, platform: 'pinterest', isChannel, normalizedUrl: parsed.toString() };
   }
 
   // Direct media file URL
