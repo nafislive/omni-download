@@ -7,6 +7,7 @@ import { Dashboard } from './pages/Dashboard';
 import { SingleDownload } from './pages/SingleDownload';
 import { ChannelDownload } from './pages/ChannelDownload';
 import { PhotoDownload } from './pages/PhotoDownload';
+import { FbPosts } from './pages/FbPosts';
 import { DownloadManager } from './pages/DownloadManager';
 import { AutoDownload } from './pages/AutoDownload';
 import {
@@ -164,6 +165,7 @@ export function App() {
             <ChannelDownload initialUrl={scanUrl} jobs={jobs} stats={stats} onToast={showToast} onJobsUpdated={refreshData} />
           )}
           {activePage === 'photos' && <PhotoDownload onToast={showToast} onJobsUpdated={refreshData} />}
+          {activePage === 'fbposts' && <FbPosts onToast={showToast} />}
           {activePage === 'auto' && <AutoDownload onToast={showToast} />}
           {(activePage === 'queue' || activePage === 'manager') && (
             <DownloadManager

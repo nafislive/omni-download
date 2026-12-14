@@ -16,6 +16,7 @@ import {
   Play,
   Image,
   Languages,
+  FileText,
 } from 'lucide-react';
 import { PageId, StorageInfo } from '../api/client';
 import { Lang, TRANSLATIONS } from '../i18n';
@@ -36,6 +37,7 @@ const NAV_ITEMS: { id: PageId; label: string; icon: React.ComponentType<{ classN
   { id: 'single', label: 'Single Download', icon: Download },
   { id: 'channel', label: 'Channel Download', icon: Tv },
   { id: 'photos', label: 'Photo Download', icon: Image },
+  { id: 'fbposts', label: 'FB Posts', icon: FileText },
   { id: 'auto', label: 'Auto Download', icon: RefreshCw },
   { id: 'queue', label: 'Download Queue', icon: ListOrdered },
   { id: 'manager', label: 'Download Manager', icon: Activity },

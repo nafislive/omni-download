@@ -154,6 +154,82 @@ export function createApp() {
     }
   });
 
+  // Scan Facebook Page/Group Posts (requires FACEBOOK_ACCESS_TOKEN)
+  app.post('/api/scan-fb-posts', async (req, res) => {
+    try {
+      const { url } = req.body || {};
+      const detected = detectPlatform(url);
+      if (!detected.valid || detected.platform !== 'facebook') {
+        return res.status(400).json({ error: 'Please enter a valid Facebook Page or Group URL.' });
+      }
+      const token = process.env.FACEBOOK_ACCESS_TOKEN;
+      if (!token) {
+        return res.status(400).json({
+          error: 'FACEBOOK_ACCESS_TOKEN is not configured in .env. Add a Facebook Graph API token to scan Page/Group posts.',
+        });
+      }
+      const parsed = new URL(detected.normalizedUrl);
+      const parts = parsed.pathname.split('/').filter(Boolean);
+      const targetId = parts[0] === 'groups' ? parts[1] : parts[0];
+      if (!targetId) {
+        return res.status(400).json({ error: 'Could not extract Facebook Page or Group ID from URL.' });
+      }
+      const graphUrl = `https://graph.facebook.com/v19.0/${encodeURIComponent(targetId)}/feed?fields=id,message,created_time,full_picture,permalink_url&limit=50&access_token=${encodeURIComponent(token)}`;
+      const response = await fetch(graphUrl);
+      const data = await response.json();
+      if (!response.ok || data.error) {
+        return res.status(400).json({ error: data.error?.message || 'Facebook Graph API request failed' });
+      }
+      const posts = (data.data || []).map((p) => ({
+        id: p.id,
+        message: p.message || '',
+        createdTime: p.created_time || '',
+        imageUrl: p.full_picture || '',
+        permalink: p.permalink_url || detected.normalizedUrl,
+      }));
+      res.json({ targetId, count: posts.length, posts });
+    } catch (err) {
+      res.status(500).json({ error: err.message });
+    }
+  });
+
+  // Save Facebook Posts (Text + Photo) to OMNI_DOWNLOADS/FB_Posts/
+  app.post('/api/download/fb-posts', async (req, res) => {
+    try {
+      const { posts } = req.body || {};
+      if (!Array.isArray(posts) || posts.length === 0) {
+        return res.status(400).json({ error: 'posts array is required' });
+      }
+      const settings = getSettings();
+      const fbDir = path.join(path.resolve(settings.download_dir), 'FB_Posts');
+      fs.mkdirSync(fbDir, { recursive: true });
+
+      let saved = 0;
+      for (const p of posts) {
+        const safeId = String(p.id || Date.now()).replace(/[^a-zA-Z0-9_-]/g, '_');
+        const txtPath = path.join(fbDir, `post_${safeId}.txt`);
+        const content = `Date: ${p.createdTime || ''}\nLink: ${p.permalink || ''}\n\n${p.message || ''}\n`;
+        fs.writeFileSync(txtPath, content, 'utf-8');
+
+        if (p.imageUrl) {
+          try {
+            const imgRes = await fetch(p.imageUrl);
+            if (imgRes.ok) {
+              const buf = Buffer.from(await imgRes.arrayBuffer());
+              fs.writeFileSync(path.join(fbDir, `post_${safeId}.jpg`), buf);
+            }
+          } catch {
+            // skip failed image
+          }
+        }
+        saved++;
+      }
+      res.json({ saved, folder: fbDir });
+    } catch (err) {
+      res.status(500).json({ error: err.message });
+    }
+  });
+
   // Single Download
   app.post('/api/download/single', (req, res) => {
     const { url, title, platform, category = 'long', quality = '1080p', format = 'mp4' } = req.body || {};

@@ -3,6 +3,7 @@ export type PageId =
   | 'single'
   | 'channel'
   | 'photos'
+  | 'fbposts'
   | 'auto'
   | 'queue'
   | 'manager'
@@ -117,6 +118,16 @@ export const api = {
       '/api/scan-photos',
       { method: 'POST', body: JSON.stringify({ url }) }
     ),
+  scanFbPosts: (url: string) =>
+    request<{ targetId: string; count: number; posts: { id: string; message: string; createdTime: string; imageUrl: string; permalink: string }[] }>(
+      '/api/scan-fb-posts',
+      { method: 'POST', body: JSON.stringify({ url }) }
+    ),
+  downloadFbPosts: (posts: any[]) =>
+    request<{ saved: number; folder: string }>('/api/download/fb-posts', {
+      method: 'POST',
+      body: JSON.stringify({ posts }),
+    }),
   downloadSingle: (payload: {
     url: string;
     title?: string;
