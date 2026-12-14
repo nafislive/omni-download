@@ -41,6 +41,10 @@ export function detectPlatform(rawUrl) {
     return { valid: true, platform: 'instagram', isChannel, normalizedUrl: parsed.toString() };
   }
 
+  if (host.includes('pinterest.') || host.includes('pin.it')) {
+    return { valid: true, platform: 'pinterest', isChannel: false, normalizedUrl: parsed.toString() };
+  }
+
   // Direct media file URL
   if (/\.(mp4|webm|mkv|mov)(\?|$)/i.test(pathname)) {
     return { valid: true, platform: 'direct', isChannel: false, normalizedUrl: parsed.toString() };
